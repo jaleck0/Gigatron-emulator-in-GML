@@ -1,7 +1,7 @@
 /// @description Insert description here
 // You can write your code in this editor
 
-for (var fr = 0; fr < 1; fr++)
+for (var fr = 0; fr < 256; fr++)
 {
 	if (t < 0) 
 	{

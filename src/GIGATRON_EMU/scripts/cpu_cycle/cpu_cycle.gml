@@ -6,15 +6,31 @@ function cpu_cycle( _newstate)
 	var oldstate = buffer_create( SIZE_REG, buffer_fast, 1)
 	buffer_copy( _newstate, 0, SIZE_REG, oldstate, 0)
 	
-	buffer_poke( oldstate, REG.IR, buffer_u8, buffer_peek( ROM,	512*buffer_peek( _newstate, REG.PC_0, buffer_u8)+buffer_peek(_newstate, REG.PC_1, buffer_u8), buffer_u8));
-	buffer_poke( oldstate, REG.D,  buffer_u8, buffer_peek( ROM, 512*buffer_peek( _newstate, REG.PC_0, buffer_u8)+buffer_peek(_newstate, REG.PC_1, buffer_u8) + 1, buffer_u8));
+	var pc = buffer_peek(_newstate, REG.PC_0, buffer_u8) << 8 | buffer_peek(_newstate, REG.PC_1, buffer_u8);
+    var rom_index = pc * 2;
+	
+	buffer_poke( oldstate, REG.IR, buffer_u8, buffer_peek(ROM, rom_index, buffer_u8));
+    buffer_poke( oldstate, REG.D,  buffer_u8, buffer_peek(ROM, rom_index + 1, buffer_u8));
+	
+	//buffer_poke( oldstate, REG.IR, buffer_u8, buffer_peek( ROM,	512*buffer_peek( _newstate, REG.PC_0, buffer_u8)+buffer_peek(_newstate, REG.PC_1, buffer_u8), buffer_u8));
+	//uffer_poke( oldstate, REG.D,  buffer_u8, buffer_peek( ROM, 512*buffer_peek( _newstate, REG.PC_0, buffer_u8)+buffer_peek(_newstate, REG.PC_1, buffer_u8) + 1, buffer_u8));
 	
 	var tins = buffer_peek( _newstate, REG.IR, buffer_u8) >> 5;
 	var tmod = (buffer_peek( _newstate, REG.IR, buffer_u8) >> 2) & 7;
 	var tbus = buffer_peek( _newstate, REG.IR, buffer_u8) & 3;
 	
-	var tw = (tins == 6);
-	var tj = (tins == 7);
+	var tw = 0
+	
+	if (tins == 6)
+	{
+		tw = 1
+	}
+	var tj = 0
+	
+	if (tins == 7)
+	{
+		tj = 1
+	}
 	
 	var lo = buffer_peek( _newstate, REG.D, buffer_u8)
 	var hi = 0;
@@ -23,7 +39,7 @@ function cpu_cycle( _newstate)
 	
 	
 	
-	if(!tj)
+	if(tj==0)
 	{
 		//#macro E(p) (tw?0:p)
 		switch(tmod) 
@@ -84,7 +100,7 @@ function cpu_cycle( _newstate)
 	
 	
 	//oldState.PC = newState.PC + 1;
-	if buffer_peek(_newstate, REG.PC_1, buffer_u8) == 255
+	if buffer_peek(_newstate, REG.PC_1, buffer_u8) & 255
 	{
 		buffer_poke( oldstate, REG.PC_0, buffer_u8, buffer_peek( _newstate, REG.PC_0, buffer_u8) + 1);
 		buffer_poke( oldstate, REG.PC_1, buffer_u8, 0);

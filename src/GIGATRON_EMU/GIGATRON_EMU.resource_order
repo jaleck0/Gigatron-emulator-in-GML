@@ -17,7 +17,7 @@
     {"name":"Timelines","order":8,"path":"folders/Timelines.yy",},
   ],
   "ResourceOrderSettings":[
-    {"name":"obj_emulator_c","order":1,"path":"objects/obj_emulator_c/obj_emulator_c.yy",},
+    {"name":"obj_emulator","order":1,"path":"objects/obj_emulator/obj_emulator.yy",},
     {"name":"cpu_cycle","order":2,"path":"scripts/cpu_cycle/cpu_cycle.yy",},
     {"name":"get_input","order":1,"path":"scripts/get_input/get_input.yy",},
     {"name":"scount","order":3,"path":"scripts/scount/scount.yy",},

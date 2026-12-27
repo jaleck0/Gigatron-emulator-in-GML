@@ -35,7 +35,8 @@
   },
   "name":"GIGATRON_EMU",
   "resources":[
-    {"id":{"name":"obj_emulator_c","path":"objects/obj_emulator_c/obj_emulator_c.yy",},},
+    {"id":{"name":"gigatron","path":"extensions/gigatron/gigatron.yy",},},
+    {"id":{"name":"obj_emulator_old","path":"objects/obj_emulator_old/obj_emulator_old.yy",},},
     {"id":{"name":"obj_emulator","path":"objects/obj_emulator/obj_emulator.yy",},},
     {"id":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
     {"id":{"name":"cpu_cycle","path":"scripts/cpu_cycle/cpu_cycle.yy",},},

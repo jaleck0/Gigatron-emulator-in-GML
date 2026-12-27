@@ -1,45 +1,36 @@
-/// @description Insert description here
-// You can write your code in this editor
+var in = $FF
+    & ~(keyboard_check(ord("X"))  << 7)
+    & ~(keyboard_check(ord("Z"))  << 6)
+    & ~(keyboard_check(vk_shift)  << 5)
+    & ~(keyboard_check(vk_enter)  << 4)
+    & ~(keyboard_check(vk_up)     << 3)
+    & ~(keyboard_check(vk_down)   << 2)
+    & ~(keyboard_check(vk_left)   << 1)
+    & ~(keyboard_check(vk_right));
 
-for (var fr = 0; fr < 256; fr++)
+var n = giga_frame(in, buffer_get_address(pixels), buffer_get_address(audio));
+
+// Drop a frame of sound if too much is queued, to limit lag
+if (n > 0 && array_length(pending) < 6) 
 {
-	if (t < 0) 
-	{
-		buffer_poke(current_state, REG.PC_0, buffer_u8, 0)
-		buffer_poke(current_state, REG.PC_1, buffer_u8, 0)
-	}
-
-	cpu_cycle(current_state);
-	//scount(current_state);
-
-
-
-	hsync = (buffer_peek( new_state, REG.OUTPUT, buffer_u8) & 0x40) - (buffer_peek( current_state, REG.OUTPUT, buffer_u8) & 0x40); 
-	vsync = (buffer_peek( new_state, REG.OUTPUT, buffer_u8) & 0x80) - (buffer_peek( current_state, REG.OUTPUT, buffer_u8) & 0x80); 
-
-	if (vsync < 0 )
-	{
-		vgaY = -36;
-		input = get_input()
-           
-	}
-	
-//vgaX++
-	if (vgaX++ < 172 && vgaX > 12)
-	{
-	
-		buffer_poke(FRAME, ((vgaY+36)*160) + (vgaX-12), buffer_u8, buffer_peek(current_state, REG.OUTPUT, buffer_u8) & 63)
-	
-	} 
-
-	if (hsync > 0)
-	{
-		vgaX = 0;
-		vgaY++;
-		buffer_poke( new_state, REG.undef, buffer_u8, irandom(256) & 0xff)
-	}
-
-	buffer_copy( new_state, 0, SIZE_REG, current_state, 0)
-
-	t++;
+    buffer_set_used_size(audio, n * 2);
+    var chunk = buffer_create(n * 2, buffer_fixed, 1);
+    buffer_copy(audio, 0, n * 2, chunk, 0);
+    buffer_set_used_size(chunk, n * 2);
+    audio_queue_sound(queue, chunk, 0, n * 2);
+    array_push(pending, chunk);
 }
+
+// Start, or restart after running dry, once a few frames are ready
+if (!audio_is_playing(voice) && array_length(pending) >= 3) 
+{
+    voice = audio_play_sound(queue, 1, false);
+}
+
+var leds = giga_leds();
+var caption = "";
+for (var i = 0; i < 4; i++) {
+    caption += ((leds >> i) & 1) ? "◼" : "◻";
+}
+
+window_set_caption(caption + " Gigatron emulator")
